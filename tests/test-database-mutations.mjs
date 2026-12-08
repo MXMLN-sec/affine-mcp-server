@@ -381,11 +381,21 @@ try {
   attachmentCells.get(attachmentRowId).get("file-column").set("value", {
     later: { id: "later", name: "later.txt", order: "a1" },
     earlier: { id: "earlier", name: "earlier.txt", mime: "text/plain", order: "a0" },
+    empty: { id: "empty", name: "empty.txt", mime: "", order: "a2" },
+    whitespace: { id: "whitespace", name: "whitespace.txt", mime: "  ", order: "a3" },
   });
-  assert.deepEqual((await readAttachment()).cells.Title.value, [
+  const nativeAttachments = (await readAttachment()).cells.Title.value;
+  assert.deepEqual(nativeAttachments, [
     { sourceId: "earlier", name: "earlier.txt", mimeType: "text/plain" },
     { sourceId: "later", name: "later.txt" },
+    { sourceId: "empty", name: "empty.txt" },
+    { sourceId: "whitespace", name: "whitespace.txt" },
   ]);
+  await call("update_database_row", {
+    databaseBlockId: attachmentDbId, rowBlockId: attachmentRowId,
+    cells: { Title: nativeAttachments },
+  });
+  assert.deepEqual((await readAttachment()).cells.Title.value, nativeAttachments);
   attachmentCells.get(attachmentRowId).get("file-column").set("value", yMap({
     native: yMap({ id: "native", name: "native.txt", order: "a0" }),
   }));

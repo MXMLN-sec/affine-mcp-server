@@ -424,6 +424,14 @@ async function main() {
       rowBlockIds: [attachmentRow.rowBlockId],
     });
     expectArrayEqual(attachmentAfterAdd.rows[0]?.cells.Attachments.value, [attachmentValues[0]], 'attachment cell after add_database_row');
+    // Some source-scoped servers recognize attachment blocks but not database-cell references.
+    await call('append_block', {
+      workspaceId: state.workspaceId,
+      docId: state.docId,
+      type: 'attachment',
+      ...attachmentValues[0],
+    });
+    await settle();
     const attachmentBlob = await call('get_blob', {
       workspaceId: state.workspaceId,
       docId: state.docId,

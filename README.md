@@ -235,6 +235,8 @@ minimal write receipts to keep large documents and edits manageable.
 | Write several rows together | `update_database_rows` with one `rows` array for all intended edits |
 | Attach a file to a database row | `upload_blob`, then pass `{ sourceId, name, mimeType?, size? }` to an `attachment` cell |
 
+[Database attachment download compatibility](docs/tool-reference.md#blob-storage)
+
 [Response size controls and revision checks](docs/tool-reference.md#response-size-controls)
 
 ## Documentation Map

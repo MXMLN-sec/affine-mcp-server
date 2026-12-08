@@ -477,7 +477,7 @@ Custom properties use AFFiNE's workspace-scoped tables. To recover values writte
 | `update_database_view` | Reorder or hide/show columns in an existing table or kanban view | `columnOrder` is a full list of IDs. `hiddenColumnIds` sets the entire hidden set. Use `[]` to show all or omit it to keep current visibility. |
 | `delete_database_row` | Delete a row by row block id | Destructive |
 | `read_database_columns` | Read schema metadata, types, options, and view mappings | Useful before edits |
-| `read_database_cells` | Read row titles and decoded cell values | Rich-text titles and cells include plain values and formatting-preserving deltas. Attachment cells return arrays of blob references, not binary content; `mimeType` and `size` are included only when present. Use `get_blob` to retrieve a file. |
+| `read_database_cells` | Read row titles and decoded cell values | Rich-text titles and cells include plain values and formatting-preserving deltas. Attachment cells return arrays of blob references, not binary content; `mimeType` and `size` are included only when present, and blank MIME values are omitted. Use `get_blob` to retrieve a file, subject to the source-scoped server limitation described below. |
 | `update_database_row` | Update multiple cells on a row at once | Rich-text deltas are preserved; attachment values use the same blob-reference shape as `add_database_row` and `[]` clears the cell; `createOption` defaults to `true` |
 | `update_database_rows` | Update 1–200 distinct rows in one database | Each entry accepts `rowBlockId`, `cells` and optional `linkedDocId`, with shared `createOption` and `expectedRevision`. Attachment cells use the same blob-reference shape as `update_database_row`; `[]` clears the cell. Validates the entire batch before one content write. Returns `{ updated, rowBlockIds, revision }` with row IDs in input order. |
 
@@ -599,6 +599,8 @@ Plain strings and legacy `{ text: "..." }` comment objects are converted to Bloc
 | `upload_blob` | Upload a file or blob to workspace storage | Pass either `content` or `filePath`. `content` defaults to `encoding: "utf8"`; pass `encoding: "base64"` explicitly for binary content. `filePath` uploads a file from the server host and requires `AFFINE_BLOB_UPLOAD_FILE_ROOTS`; `filename` and `contentType` default to the basename and an extension-based guess. The returned opaque key is accepted as image/attachment `sourceId`; it is not an external URL |
 | `delete_blob` | Delete a blob from workspace storage | Permanent deletion requires `confirmKey` to exactly match `key`; false, exception, and unconfirmed outcomes return stable MCP errors |
 | `cleanup_blobs` | Permanently remove deleted blobs | `confirmWorkspaceId` must exactly match `workspaceId`; false, exception, and unconfirmed outcomes return stable MCP errors |
+
+On AFFiNE 0.27.5-beta.4, source-scoped downloads can fail with HTTP 500 when a blob is referenced only by a database attachment cell: the server reports `blob_not_referenced` in its logs. A regular attachment block referencing the same blob in the document makes the download work in that version. This is a server-side limitation; reading and editing the cell's metadata does not download the blob.
 
 ## Native mindmaps
 

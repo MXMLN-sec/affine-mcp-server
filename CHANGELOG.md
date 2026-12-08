@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Support attachment database columns and attachment cell reads/writes using uploaded AFFiNE blob references.
 
 ### Fixed
+- Omit blank MIME values when reading database attachments so they can be written back successfully.
 - Return the blob key and file metadata of attachment blocks, so their files can be downloaded with `get_blob`: `read_doc` and `get_edgeless_canvas` include `sourceId`, `blobUri`, `name`, `size`, `mimeType`, `caption`, and `embed`, image rows also include `blobUri`, and Markdown exports render attachments as `[name](affine://blob/<key>)` links instead of an unsupported placeholder. Export also reports fidelity loss because Markdown re-import cannot restore attachment blocks or their metadata from links.
 
 ## [3.17.2] - 2026-12-07

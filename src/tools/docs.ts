@@ -9179,7 +9179,7 @@ export function registerDocTools(
     return entries.map(({ id, name, mime, size }) => ({
       sourceId: id,
       name,
-      ...(mime === undefined ? {} : { mimeType: mime }),
+      ...(mime === undefined || !mime.trim() ? {} : { mimeType: mime }),
       ...(size === undefined ? {} : { size }),
     }));
   }
